@@ -110,6 +110,99 @@ products (1) ---- (many) order_items
   (2, 2, 1),   -- Ajay ordered Mobile
   (3, 2, 1);   -- Rahul ordered Mobile
 
+Now perform Inner join operation : 
+1️⃣ Base Query (Skeleton – ALWAYS START HERE) : Before writing SELECT, always write FROM + JOINs.
+
+FROM users u
+INNER JOIN orders o ON u.user_id = o.user_id
+INNER JOIN order_items oi ON o.order_id = oi.order_id
+INNER JOIN products p ON oi.product_id = p.product_id
+👉 This is the core INNER JOIN structure
+👉 If this is wrong → everything is wrong
+
+2️⃣ Now Add SELECT (What Data Do You Want?)
+--> Ask business question first: “Which user ordered which product and how many?”
+SELECT 
+    u.name,
+    o.order_id,
+    p.product_name,
+    oi.quantity
+FROM users u
+INNER JOIN orders o ON u.user_id = o.user_id
+INNER JOIN order_items oi ON o.order_id = oi.order_id
+INNER JOIN products p ON oi.product_id = p.product_id;
+
+3️⃣ Read This Query Like English 📖
+Give me:
+--> user name (users)
+--> order id (orders)
+--> product name (products)
+--> quantity (order_items)
+Only when:
+--> user exists
+--> order exists
+--> product exists
+--> order-item exists
+That is INNER JOIN.
+
+4️⃣ Add WHERE Condition (Filtering)
+Example: Orders placed by Ajay only
+SELECT 
+    u.name,
+    o.order_id,
+    p.product_name,
+    oi.quantity
+FROM users u
+INNER JOIN orders o ON u.user_id = o.user_id
+INNER JOIN order_items oi ON o.order_id = oi.order_id
+INNER JOIN products p ON oi.product_id = p.product_id
+WHERE u.name = 'Ajay';
+--> 📌 WHERE filters after JOIN
+
+5️⃣ Add Calculations (Real Project Style)
+Example: Show total price per product per order
+SELECT 
+    u.name,
+    o.order_id,
+    p.product_name,
+    oi.quantity,
+    (p.price * oi.quantity) AS total_price
+FROM users u
+INNER JOIN orders o ON u.user_id = o.user_id
+INNER JOIN order_items oi ON o.order_id = oi.order_id
+INNER JOIN products p ON oi.product_id = p.product_id;
+
+6️⃣ GROUP BY + INNER JOIN (INTERVIEW FAVORITE 🔥)
+Example: Total amount spent by each user
+SELECT 
+    u.name,
+    SUM(p.price * oi.quantity) AS total_spent
+FROM users u
+INNER JOIN orders o ON u.user_id = o.user_id
+INNER JOIN order_items oi ON o.order_id = oi.order_id
+INNER JOIN products p ON oi.product_id = p.product_id
+GROUP BY u.name;
+
+7️⃣ Count Example (Another Interview Question)
+Number of products ordered by each user
+SELECT 
+    u.name,
+    COUNT(oi.product_id) AS total_products
+FROM users u
+INNER JOIN orders o ON u.user_id = o.user_id
+INNER JOIN order_items oi ON o.order_id = oi.order_id
+GROUP BY u.name;
+
+8️⃣ VERY IMPORTANT: Order of Execution (Concept 🔥)
+MySQL executes like this:
+FROM
+→ INNER JOIN
+→ WHERE
+→ GROUP BY
+→ SELECT
+→ ORDER BY
+
+Note: “INNER JOIN across 4 tables retrieves only rows that have matching foreign-key relationships in all tables.”
 
 2. LEFT JOIN (LEFT OUTER JOIN)
 --> Returns all rows from the left table and matching rows from the right table.

@@ -41,6 +41,76 @@ Result
 
 Interview Tip : INNER JOIN is the most commonly used join.
 
+✅ Best Tables to Practice INNER JOIN (Recommended)
+🔹 Scenario: E-Commerce / User Management (Very Common in Interviews)
+--> We’ll create 4 tables: 1.users  2.orders  3.products  4.order_items
+--> This gives you multiple INNER JOIN possibilities.
+
+1️⃣ Create users Table
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL
+);
+
+🔹 Insert into users : 
+INSERT INTO users (name, email) VALUES
+('Ajay', 'ajay@gmail.com'),
+('Rahul', 'rahul@gmail.com'),
+('Priya', 'priya@gmail.com');
+--> user_id is auto-generated
+
+2️⃣ Create orders Table
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    order_date DATE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+--> Relationship : users (1) ---- (many) orders 
+
+🔹 Insert into orders : ⚠️ Important: user_id must exist in users
+INSERT INTO orders (user_id, order_date) VALUES
+(1, '2024-12-01'),
+(1, '2024-12-05'),
+(2, '2024-12-10');
+--> User 3 (Priya) has no order → useful for JOIN testing
+
+3️⃣ Create products Table
+CREATE TABLE products (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    product_name VARCHAR(100),
+    price DECIMAL(10,2)
+);
+
+ 🔹  Insert into products
+INSERT INTO products (product_name, price) VALUES
+('Laptop', 60000),
+('Mobile', 25000),
+('Headphones', 2000);
+
+
+4️⃣ Create order_items Table
+CREATE TABLE order_items (
+    order_item_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    quantity INT,
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+📌 Relationship:
+orders (1) ---- (many) order_items
+products (1) ---- (many) order_items
+
+🔹  Insert into order_items : ⚠️ order_id and product_id must exist
+   INSERT INTO order_items (order_id, product_id, quantity) VALUES
+  (1, 1, 1),   -- Ajay ordered Laptop
+  (1, 3, 2),   -- Ajay ordered 2 Headphones
+  (2, 2, 1),   -- Ajay ordered Mobile
+  (3, 2, 1);   -- Rahul ordered Mobile
+
+
 2. LEFT JOIN (LEFT OUTER JOIN)
 --> Returns all rows from the left table and matching rows from the right table.
 --> If no match → NULL.
@@ -193,6 +263,68 @@ Quick Summary Table
 | CROSS     | Cartesian product         |
 | SELF      | Table joined with itself  |
 
+🔹 What is an Alias in MySQL?
+--> 👉 An alias is a temporary name given to a table or column for the duration of a query.
+--> It is used only inside the query to:
+    1. make SQL shorter
+    2. improve readability
+    3. avoid ambiguity in JOINs
 
+🔹 Alias Syntax : 
 
+✅ Table Alias : FROM table_name alias_name
 
+✅ Column Alias: SELECT column_name AS alias_name
+--> AS is optional in MySQL.
+
+1️⃣ Table Alias (MOST IMPORTANT 🔥)
+
+1. Without Alias (Hard to read) : 
+SELECT users.name, orders.order_id
+FROM users
+INNER JOIN orders
+ON users.user_id = orders.user_id;
+
+2. With Alias (Best Practice ✅)
+SELECT u.name, o.order_id
+FROM users u
+INNER JOIN orders o
+ON u.user_id = o.user_id;
+Note: 1.u → users  2.o → orders
+
+2️⃣ Column Alias with AS : Column aliases rename columns in RESULT SET.
+SELECT 
+    u.name AS customer_name,
+    o.order_id AS order_number
+FROM users u
+JOIN orders o ON u.user_id = o.user_id;
+
+3️⃣ Column Alias WITHOUT AS : Works same in MySQL
+SELECT 
+    u.name customer_name,
+    o.order_id order_number
+FROM users u
+JOIN orders o ON u.user_id = o.user_id;
+
+Q: Why Table Aliases are IMPORTANT?
+🔥 Reason 1: Avoid ambiguity
+--> If multiple tables have same column names:
+SELECT user_id
+FROM users
+JOIN orders;
+❌ Error: Ambiguous column name
+
+✅ Fix:
+SELECT u.user_id
+FROM users u
+JOIN orders o;
+
+🔥 Reason 2: Mandatory in JOINs (Best Practice)
+--> When joining 3+ tables, aliases are not optional.
+FROM users u
+JOIN orders o
+JOIN order_items oi
+JOIN products p
+
+Reason 3: Improves performance readability (Interview Answer)
+--> Query execution is same, but developer readability improves.
